@@ -1,7 +1,7 @@
 /**
- * Conteúdo de exemplo usado enquanto o repositório Prismic não estiver configurado
- * (variável PRISMIC_REPOSITORY vazia). Serve para desenvolver o layout e validar o build.
- * Nenhum dado aqui é oficial: substitua tudo pelo conteúdo real no Prismic.
+ * Conteúdo de exemplo usado quando o build não baixa o conteúdo do Orbia
+ * (sem ORBIA_DELIVERY_API_KEY no build). Serve para desenvolver o layout e validar o build.
+ * Nenhum dado aqui é oficial: substitua tudo pelo conteúdo real no Orbia.
  */
 import type {
   Campanha,
@@ -158,13 +158,13 @@ export const historia: EventoHistorico[] = [
   {
     ano: 2000,
     titulo: 'Marco de exemplo',
-    descricao: 'Cadastre os fatos marcantes da história no Prismic.',
+    descricao: 'Cadastre os fatos marcantes da história no Orbia.',
     tipo: 'Marco',
   },
   {
     ano: 2010,
     titulo: 'Conquista de exemplo',
-    descricao: 'Cadastre títulos e conquistas no Prismic.',
+    descricao: 'Cadastre títulos e conquistas no Orbia.',
     tipo: 'Conquista',
   },
 ];

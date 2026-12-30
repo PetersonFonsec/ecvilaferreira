@@ -8,7 +8,7 @@ interface Props {
   class?: string;
   /** true para a imagem principal da página (LCP): carrega antes e sem lazy loading. */
   prioridade?: boolean;
-  /** Proporção desejada (ex.: 16/9). Recorta a imagem no Prismic. */
+  /** Proporção desejada (ex.: 16/9). A imagem é recortada no centro para caber. */
   proporcao?: number;
 }
 
@@ -16,9 +16,9 @@ const { imagem, sizes = '(min-width: 72rem) 33vw, (min-width: 40rem) 50vw, 100vw
 
 const largura = imagem.width ?? 1200;
 const altura = proporcao ? Math.round(largura / proporcao) : imagem.height;
-const recorte: Record<string, string> = proporcao ? { ar: `${Math.round(proporcao * 100)}:100`, fit: 'crop' } : {};
-const src = urlImagem(imagem, { ...recorte, w: Math.min(largura, 1280), auto: 'format,compress' });
-const srcset = srcsetImagem(imagem, recorte);
+const src = urlImagem(imagem, Math.min(largura, 1280));
+const srcset = srcsetImagem(imagem);
+const estilo = proporcao ? `aspect-ratio: ${proporcao}; object-fit: cover` : undefined;
 ---
 
 <img
@@ -32,4 +32,5 @@ const srcset = srcsetImagem(imagem, recorte);
   loading={prioridade ? 'eager' : 'lazy'}
   fetchpriority={prioridade ? 'high' : undefined}
   decoding="async"
+  style={estilo}
 />

@@ -16,3 +16,8 @@ npm-debug.log*
 
 # sistema
 .DS_Store
+
+# conteúdo baixado do Orbia no build
+src/data/orbia.json
+public/conteudo/
+.orbia-fingerprint

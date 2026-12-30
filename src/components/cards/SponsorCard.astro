@@ -18,7 +18,7 @@ const Elemento = patrocinador.site ? 'a' : 'div';
     patrocinador.logo ? (
       <img
         class="patrocinador__logo"
-        src={urlImagem(patrocinador.logo, { h: 160, auto: 'format,compress' })}
+        src={urlImagem(patrocinador.logo, 400)}
         alt={patrocinador.nome}
         height="80"
         width={patrocinador.logo.width && patrocinador.logo.height ? Math.round((80 * patrocinador.logo.width) / patrocinador.logo.height) : undefined}

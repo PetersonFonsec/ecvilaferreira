@@ -1,6 +1,6 @@
 /**
  * Modelos de conteúdo usados pelas páginas.
- * São independentes do Prismic: src/lib/content.ts converte os documentos do CMS
+ * São independentes do CMS: src/lib/content.ts converte o conteúdo baixado do Orbia
  * (ou o conteúdo de exemplo) para estes formatos.
  */
 
@@ -9,6 +9,10 @@ export interface Imagem {
   alt: string;
   width?: number;
   height?: number;
+  /** Tamanhos gerados no build (imagens do Orbia), para o srcset. */
+  variantes?: { largura: number; url: string }[];
+  /** Versão 1200×630 em JPEG para compartilhamento (Open Graph). */
+  og?: string;
 }
 
 export interface ItemGaleria {
@@ -70,7 +74,7 @@ export interface Campanha {
   status: StatusCampanha;
   /** Chave PIX própria da campanha. Se vazia, usa a chave geral do clube. */
   chavePix?: string;
-  /** QR Code enviado no Prismic. Se vazio, o QR Code é gerado no build. */
+  /** QR Code enviado no Orbia. Se vazio, o QR Code é gerado no build. */
   qrCode?: Imagem;
   galeria: ItemGaleria[];
   resultado: RichHTML;
