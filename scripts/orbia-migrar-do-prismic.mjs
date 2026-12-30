@@ -60,13 +60,42 @@ async function bruto(metodo, caminho, corpo, token) {
 
 async function senha() {
   if (process.env.ORBIA_PASSWORD) return process.env.ORBIA_PASSWORD;
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  // Esconde o que é digitado.
-  rl._writeToOutput = (s) => rl.output.write(s.includes('Senha') ? s : '');
-  const valor = await rl.question('Senha do Orbia: ');
-  rl.close();
-  process.stdout.write('\n');
-  return valor;
+  const entrada = process.stdin;
+  process.stdout.write('Senha do Orbia (não aparece ao digitar): ');
+  if (!entrada.isTTY) {
+    // Entrada redirecionada: lê uma linha sem eco nenhum.
+    const rl = createInterface({ input: entrada, terminal: false });
+    const [linha] = await rl[Symbol.asyncIterator]().next().then((r) => [r.value ?? '']);
+    rl.close();
+    process.stdout.write('\n');
+    return linha;
+  }
+  // Modo raw: o terminal não ecoa nada e cada tecla chega aqui.
+  return new Promise((resolve, reject) => {
+    let valor = '';
+    entrada.setRawMode(true);
+    entrada.resume();
+    entrada.setEncoding('utf8');
+    const aoDigitar = (pedaco) => {
+      for (const c of pedaco) {
+        if (c === '\r' || c === '\n' || c === '\u0004') {
+          entrada.setRawMode(false);
+          entrada.pause();
+          entrada.off('data', aoDigitar);
+          process.stdout.write('\n');
+          return resolve(valor);
+        }
+        if (c === '\u0003') {
+          entrada.setRawMode(false);
+          process.stdout.write('\n');
+          return reject(new Error('cancelado'));
+        }
+        if (c === '\u007f' || c === '\b') valor = valor.slice(0, -1);
+        else valor += c;
+      }
+    };
+    entrada.on('data', aoDigitar);
+  });
 }
 
 async function main() {
