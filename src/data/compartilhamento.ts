@@ -3,8 +3,8 @@
  * por scripts/gerar-imagens.mjs. Sem imports para o script conseguir ler este arquivo direto no Node.
  *
  * Ordem de prioridade no BaseLayout: imagem da própria página (ex.: foto da notícia) →
- * imagem da seção (abaixo) → imagem padrão cadastrada no Prismic → /og/inicio.jpg.
- * A home não tem imagem "de seção": usa a do Prismic, se houver, ou /og/inicio.jpg.
+ * imagem da seção (abaixo) → imagem padrão cadastrada no Orbia → /og/inicio.jpg.
+ * A home não tem imagem "de seção": usa a do Orbia, se houver, ou /og/inicio.jpg.
  */
 
 export interface ImagemSecao {

@@ -8,21 +8,22 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro check && astro build",
+    "dev": "node scripts/orbia-baixar-conteudo.mjs && astro dev",
+    "build": "node scripts/orbia-baixar-conteudo.mjs && astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "node --test scripts/orbia/*.test.mjs",
     "astro": "astro",
-    "prismic:modelos": "node scripts/enviar-modelos.mjs",
-    "prismic:conteudo": "node scripts/enviar-conteudo.mjs"
+    "orbia:conteudo": "node scripts/orbia-baixar-conteudo.mjs",
+    "orbia:migrar": "node scripts/orbia-migrar-do-prismic.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource/barlow-condensed": "^5.3.0",
-    "@prismicio/client": "^7.22.1",
     "astro": "^7.3.6",
     "lenis": "^1.3.26",
     "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
     "three": "^0.186.1"
   },
   "devDependencies": {

@@ -2,7 +2,7 @@
 
 Site oficial do Esporte Clube Vila Ferreira, time de futebol de várzea de São Bernardo do Campo fundado em 1984.
 
-Astro + TypeScript + CSS próprio, conteúdo no Prismic, gerado como site estático e hospedado na Vercel.
+Astro + TypeScript + CSS próprio, conteúdo no [Orbia](https://orbiacms.com.br), gerado como site estático e hospedado na Vercel.
 A arquitetura, os modelos de conteúdo e o plano de etapas estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Rodando localmente
@@ -18,29 +18,27 @@ npm run preview   # serve o build
 
 Sem configurar nada, o site usa o conteúdo de exemplo de `src/data/fallback.ts`.
 
-## Conectando ao Prismic
+## Conteúdo (Orbia)
 
-1. Crie um repositório no [Prismic](https://prismic.io).
-2. Em Settings → API & Security → Write APIs, gere um token da Custom Types API.
-3. Envie os modelos de `customtypes/` de uma vez (pode rodar de novo sempre que um modelo mudar):
+O conteúdo é editado no [painel do Orbia](https://app.orbiacms.com.br) (organização *Peterson Simião*, projeto *Vila Ferreira*) ou no app do Orbia no celular. Só o que está **publicado** entra no site.
 
-   ```sh
-   PRISMIC_REPOSITORY=nome-do-repo PRISMIC_WRITE_TOKEN=seu-token npm run prismic:modelos
-   ```
+Antes de cada build, `scripts/orbia-baixar-conteudo.mjs` lê a Delivery API e grava `src/data/orbia.json`, com as imagens convertidas para WebP em vários tamanhos em `public/conteudo/` (as URLs de mídia do Orbia são assinadas e expiram em minutos). Os dois ficam fora do Git. `npm run dev` e `npm run build` já fazem isso.
 
-4. (Opcional) Para demonstrar o site completo, envie o conteúdo de exemplo de `scripts/conteudo-exemplo/` com imagens ilustrativas. Tudo chega com a tag `exemplo`; o `--publicar` publica na hora (sem ele, os documentos ficam em Releases para você revisar):
+- Para usar o conteúdo real no seu computador, copie `.env.example` para `.env` e preencha `ORBIA_DELIVERY_API_KEY`. Sem a chave, o site usa o conteúdo de exemplo.
+- Na produção da Vercel a chave é obrigatória: sem ela, ou com a API ou uma imagem falhando, o build para e o deploy anterior continua no ar.
+- Os tipos de conteúdo estão em `scripts/orbia/modelos.mjs`. O Orbia não tem listas nem grupos, então as galerias são campos fixos (`foto_1` … `foto_6` com legendas) e os tamanhos do produto vão separados por vírgula. O endereço (slug) é opcional: vazio, ele é gerado a partir do título.
+- *Esgotado* (produto) e *Esconder do site* (patrocinador) começam desmarcados, então um registro novo já aparece no site.
 
-   ```sh
-   PRISMIC_REPOSITORY=nome-do-repo PRISMIC_WRITE_TOKEN=seu-token npm run prismic:conteudo -- --publicar
-   ```
+### Migração do Prismic
 
-5. Cadastre primeiro o documento **Configurações do site** (WhatsApp, chave PIX etc.) e depois o resto do conteúdo.
-6. Copie `.env.example` para `.env` e preencha `PRISMIC_REPOSITORY` (e `PRISMIC_ACCESS_TOKEN` se a API for privada).
+O conteúdo antigo ficava no Prismic (`ecvilaferreira`). `npm run orbia:migrar` copia tudo para o Orbia: cria os tipos que faltam, cria e publica os registros que ainda não existem e, nos que já existem, envia só as imagens que estão faltando. Pode rodar de novo quantas vezes quiser.
 
-O token de escrita só é usado nesses comandos; ele não vai para a Vercel nem para o `.env`.
+```sh
+ORBIA_EMAIL=voce@exemplo.com npm run orbia:migrar    # a senha é pedida no terminal
+```
 
 ## Deploy na Vercel
 
 1. Importe o repositório na Vercel (o framework Astro é detectado automaticamente).
-2. Em Environment Variables, defina `PRISMIC_REPOSITORY`. O endereço do site (canonical, Open Graph, sitemap) vem do domínio de produção configurado na Vercel; use `SITE_URL` só se quiser forçar outro.
-3. Em Settings → Git → Deploy Hooks, crie um hook e cole a URL em Prismic → Settings → Webhooks. Assim, cada publicação no Prismic gera um novo build.
+2. Em Environment Variables, defina `ORBIA_DELIVERY_API_KEY` (Production e Preview, tipo Sensitive). O endereço do site (canonical, Open Graph, sitemap) vem do domínio de produção configurado na Vercel; use `SITE_URL` só se quiser forçar outro.
+3. O Orbia ainda não tem webhooks. O workflow `.github/workflows/republicar.yml` confere a cada 10 minutos se algo foi publicado, alterado ou despublicado e, só nesse caso, chama um Deploy Hook da Vercel. Crie o hook em Settings → Git → Deploy Hooks e cadastre os segredos `ORBIA_DELIVERY_API_KEY` e `VERCEL_DEPLOY_HOOK_URL` em GitHub → Settings → Secrets and variables → Actions. Para publicar na hora, rode o workflow manualmente em *Actions*.

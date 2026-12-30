@@ -1,25 +1,21 @@
 import type { Imagem } from '@/lib/types';
 
-const larguras = [400, 640, 960, 1280, 1600];
+/**
+ * As imagens do Orbia são baixadas no build e convertidas em vários tamanhos
+ * (scripts/orbia-baixar-conteudo.mjs). As de exemplo (src/data/fallback.ts) têm um tamanho só.
+ */
 
-/** Imagens do Prismic são servidas pelo imgix, que redimensiona e converte via parâmetros na URL. */
-const ehPrismic = (url: string) => url.includes('images.prismic.io');
-
-export function urlImagem(img: Imagem, params: Record<string, string | number>) {
-  if (!ehPrismic(img.url)) return img.url;
-  const url = new URL(img.url);
-  for (const [chave, valor] of Object.entries(params)) url.searchParams.set(chave, String(valor));
-  return url.toString();
+/** URL do menor tamanho que ainda cobre `largura` pixels. Sem tamanhos gerados, a própria URL. */
+export function urlImagem(img: Imagem, largura?: number) {
+  const variantes = img.variantes ?? [];
+  if (!variantes.length || !largura) return img.url;
+  return (variantes.find((v) => v.largura >= largura) ?? variantes[variantes.length - 1]).url;
 }
 
-export function srcsetImagem(img: Imagem, params: Record<string, string | number> = {}) {
-  if (!ehPrismic(img.url)) return undefined;
-  return larguras
-    .filter((w) => !img.width || w <= img.width)
-    .map((w) => `${urlImagem(img, { ...params, w, auto: 'format,compress' })} ${w}w`)
-    .join(', ');
+export function srcsetImagem(img: Imagem) {
+  if (!img.variantes?.length) return undefined;
+  return img.variantes.map((v) => `${v.url} ${v.largura}w`).join(', ');
 }
 
 /** Imagem 1200×630 para Open Graph (WhatsApp, Facebook, X). */
-export const imagemCompartilhamento = (img: Imagem) =>
-  urlImagem(img, { w: 1200, h: 630, fit: 'crop', fm: 'jpg', q: 70 });
+export const imagemCompartilhamento = (img: Imagem) => img.og ?? img.url;

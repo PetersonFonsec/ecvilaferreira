@@ -53,7 +53,7 @@
   }
 
 
-  /* Texto vindo do Prismic (Rich Text) */
+  /* Texto formatado vindo do Orbia */
   .prosa {
     max-width: var(--largura-texto);
   }
@@ -63,8 +63,15 @@
   }
 
   .prosa h2,
-  .prosa h3 {
+  .prosa h3,
+  .prosa h4 {
     margin-top: var(--espaco-6);
+  }
+
+  .prosa blockquote {
+    padding-left: var(--espaco-4);
+    border-left: 3px solid var(--ouro-400);
+    font-style: italic;
   }
 
   .prosa ul,
